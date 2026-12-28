@@ -1,0 +1,29 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#f6f7fb">
+    <title>{% block title %}Daymark — your daily list{% endblock %}</title>
+    <link rel="stylesheet" href="{% static 'tasks/styles.css' %}">
+</head>
+<body>
+    <main class="page-shell">
+        <header class="site-header">
+            <a class="brand" href="{% url 'task_list' %}" aria-label="Daymark home">
+                <span class="brand-mark" aria-hidden="true">✓</span>
+                <span>daymark</span>
+            </a>
+            <span class="header-note">A little progress, every day.</span>
+        </header>
+        {% if messages %}
+            <div class="messages" aria-live="polite">
+                {% for message in messages %}<p class="message {{ message.tags }}">{{ message }}</p>{% endfor %}
+            </div>
+        {% endif %}
+        {% block content %}{% endblock %}
+        <footer class="site-footer">Made for getting things done <span aria-hidden="true">·</span> One task at a time</footer>
+    </main>
+</body>
+</html>

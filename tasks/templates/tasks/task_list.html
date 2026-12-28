@@ -1,0 +1,63 @@
+{% extends 'tasks/base.html' %}
+
+{% block content %}
+<section class="intro">
+    <p class="eyebrow">YOUR PERSONAL SPACE</p>
+    <h1>Make today<br><span>count.</span></h1>
+    <p class="intro-copy">Clear your mind and focus on what matters next.</p>
+</section>
+
+<section class="todo-card" aria-labelledby="list-heading">
+    <div class="card-topline">
+        <div>
+            <h2 id="list-heading">My tasks</h2>
+            <p class="task-count">{{ remaining_count }} {% if remaining_count == 1 %}task{% else %}tasks{% endif %} left to do</p>
+        </div>
+        <div class="progress-ring" aria-label="{{ total_count }} total tasks">{{ total_count }}</div>
+    </div>
+
+    <form class="add-form" method="post" action="{% url 'task_list' %}">
+        {% csrf_token %}
+        {{ form.title }}
+        <button type="submit" class="add-button"><span aria-hidden="true">+</span> Add task</button>
+        {% if form.title.errors %}<p class="field-error">{{ form.title.errors|striptags }}</p>{% endif %}
+    </form>
+
+    <nav class="filters" aria-label="Filter tasks">
+        <a class="filter-link {% if status == 'all' %}selected{% endif %}" href="{% url 'task_list' %}">All <span>{{ total_count }}</span></a>
+        <a class="filter-link {% if status == 'active' %}selected{% endif %}" href="?status=active">To do <span>{{ remaining_count }}</span></a>
+        <a class="filter-link {% if status == 'completed' %}selected{% endif %}" href="?status=completed">Done</a>
+    </nav>
+
+    <div class="task-list">
+        {% for task in tasks %}
+            <article class="task-row {% if task.completed %}is-complete{% endif %}">
+                <form method="post" action="{% url 'toggle_task' task.pk %}" class="toggle-form">
+                    {% csrf_token %}
+                    <button class="check-button" type="submit" aria-label="{% if task.completed %}Mark {{ task.title }} incomplete{% else %}Complete {{ task.title }}{% endif %}">
+                        {% if task.completed %}<span aria-hidden="true">✓</span>{% endif %}
+                    </button>
+                </form>
+                <div class="task-info">
+                    <p class="task-title">{{ task.title }}</p>
+                    <time class="task-date" datetime="{{ task.created_at|date:'c' }}">Added {{ task.created_at|date:"M j" }}</time>
+                </div>
+                <div class="task-actions">
+                    <a class="icon-action" href="{% url 'edit_task' task.pk %}" aria-label="Edit {{ task.title }}" title="Edit">✎</a>
+                    <form method="post" action="{% url 'delete_task' task.pk %}" onsubmit="return confirm('Delete this task?');">
+                        {% csrf_token %}
+                        <button class="icon-action delete-action" type="submit" aria-label="Delete {{ task.title }}" title="Delete">×</button>
+                    </form>
+                </div>
+            </article>
+        {% empty %}
+            <div class="empty-state">
+                <div class="empty-icon" aria-hidden="true">✦</div>
+                <h3>{% if status == 'completed' %}Nothing completed just yet{% elif status == 'active' %}You're all caught up{% else %}A fresh start{% endif %}</h3>
+                <p>{% if status == 'completed' %}Finish a task and it will show up here.{% elif status == 'active' %}Enjoy the breathing room, or add something new.{% else %}Add your first task above and get the ball rolling.{% endif %}</p>
+            </div>
+        {% endfor %}
+    </div>
+    {% if total_count %}<p class="card-footer">Small steps add up. Keep going <span aria-hidden="true">✦</span></p>{% endif %}
+</section>
+{% endblock %}

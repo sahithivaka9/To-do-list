@@ -1,0 +1,23 @@
+{% extends 'tasks/base.html' %}
+
+{% block title %}Edit task — Daymark{% endblock %}
+{% block content %}
+<section class="intro compact-intro">
+    <p class="eyebrow">A QUICK UPDATE</p>
+    <h1>Edit your<br><span>task.</span></h1>
+    <p class="intro-copy">Plans change. Make your list work for you.</p>
+</section>
+<section class="todo-card edit-card" aria-labelledby="edit-heading">
+    <h2 id="edit-heading">Update task</h2>
+    <form class="edit-form" method="post">
+        {% csrf_token %}
+        <label for="{{ form.title.id_for_label }}">Task name</label>
+        {{ form.title }}
+        {% if form.title.errors %}<p class="field-error">{{ form.title.errors|striptags }}</p>{% endif %}
+        <div class="edit-actions">
+            <a class="cancel-link" href="{% url 'task_list' %}">Cancel</a>
+            <button type="submit" class="add-button">Save changes</button>
+        </div>
+    </form>
+</section>
+{% endblock %}
